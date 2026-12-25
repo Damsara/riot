@@ -6,6 +6,8 @@ Riot v2 takes someone who builds products and has never done marketing from a pr
 
 Riot writes local markdown files and exports. It never posts and never calls a platform API.
 
+In a git worktree other than the main checkout, Riot uses the main checkout's docs home.
+
 ## Journey
 
 Six rungs: **start, plan, calendar, idea, draft, log**, then a weekly loop back to calendar.
@@ -42,6 +44,7 @@ All under `<docs home>`, default `docs/riot`.
 | `manifesto.md` | stance | product, audience, category, taste, direction, rules, history |
 | `plan.md` | plan | the current one-page plan |
 | `calendar.md` | calendar | slots, ideas, pieces, results |
+| `verdicts.md` | the publishing app; Riot only reads it | each change of verdict and what was decided |
 | `pieces/<stem>.md`, `pieces/<stem>.review.md` | piece | the draft and its review record |
 | `history/` | whichever rung revises | exact earlier versions |
 | `checkpoint.md` | stance | unfinished deep-mode or revision work |
@@ -94,10 +97,15 @@ status: active | finished | replaced
 ## Channels
 | channel | role | rhythm |
 |---|---|---|
+
+## Targets
+| channel | signal | baseline | target | agreed | by | source |
+|---|---|---|---|---|---|---|
 ```
 
 - Exactly one constraint. One or two moves.
-- `Worked if` has a threshold, a date and a place to look. Where there is no baseline yet, the first move sets one.
+- A post move has exactly `- Worked if: see Targets`. Any other move's `Worked if` is free text with a threshold, a date and a place to look. Where there is no baseline yet, the first move sets one.
+- `Targets` rows are only added and the last row for a channel counts. `signal` is `sends`. Until the baseline is in, `baseline`, `target` and `agreed` are empty and `source` is `after the baseline`.
 - A move may be something Riot can't draft, such as fixing onboarding or talking to ten users. `Not a marketing problem` is a valid constraint; the plan then names the real problem and stops at it.
 - Leading signals first (saves, replies, signups per piece, "how did you hear about us"), revenue last.
 - If napkin's positioning output exists in the repo, read it as evidence and cite it. Riot still writes its own plan.
@@ -110,13 +118,15 @@ status: active | finished | replaced
 product: <slug>
 hours-per-week: <n>
 filled-through: YYYY-MM-DD
+paused: YYYY-MM-DD
+paused-why: <one line>
 ---
 
 # Calendar
 
 ## Slots
-| id | date | channel | format | occasion | idea | piece | status |
-|---|---|---|---|---|---|---|---|
+| id | date | channel | format | occasion | idea | piece | status | fixed |
+|---|---|---|---|---|---|---|---|---|
 
 ## Ideas
 | id | idea | verdict | why | format | expires | status |
@@ -130,6 +140,8 @@ filled-through: YYYY-MM-DD
 - Ids: slots `S-001`, ideas `I-001`, never reused.
 - Slot `idea` holds an idea id. Slot `piece` holds a path relative to the docs home.
 - Slot status: `open`, `idea`, `drafted`, `ready`, `posted`, `skipped`.
+- `paused` and `paused-why` are present only while posting is paused. Slot `fixed` is an optional column holding `yes` for a post tied to its date; missing reads as empty.
+- A left-out result is a Results row with no numbers and `source` `not measured`. It is never zero and never counts as measured.
 - Idea verdict: `make`, `sharpen`, `reframe`, `drop`, or empty when not judged. Idea status: `backlog`, `slotted`, `used`, `dropped`, `expired`.
 - Dates are `YYYY-MM-DD`. Unknown numbers stay empty; never write 0 for unknown.
 - Results is append-only. A later measurement of the same piece is a new row. `source` is `typed`, `instagram`, `tiktok` or another named place.
@@ -139,7 +151,25 @@ filled-through: YYYY-MM-DD
 
 **Exports.** On request, regenerate `exports/calendar.ics` (one all-day event per slot that isn't skipped, UID `<slot-id>@<product>`, summary `<channel>: <occasion>`) and `exports/calendar.csv` (the Slots columns). Exports are never edited by hand.
 
-**Logging.** Take a link, any numbers, and one thing the user noticed. Append a Results row and move the slot to `posted`. Compare with the plan's `worked if`, and say plainly whether there is enough to conclude anything. Two or more posted pieces past a `worked if` date without reaching it is a flat result: suggest re-running plan, or start in deep mode if the plan was followed.
+**Logging.** Take a link, any numbers, and one thing the user noticed. Append a Results row and move the slot to `posted`. Judge it by the verdict rules below, and say plainly whether there is enough to conclude anything.
+
+### verdicts.md
+
+Append-only, one entry each time the verdict changes. The publishing app writes it; Riot reads it and never gives a verdict that contradicts it.
+
+```
+## 2027-02-03: not working
+
+- instagram: 7 posts since 2027-01-18, 1.9 sends each, target 3. Views fine.
+- tiktok: too early, 3 posts since 2027-01-18.
+- Left out: pieces/level-3.md on tiktok, not measured.
+- Decided 2027-02-03: change angle
+- Made before the change: pieces/the-app.md
+```
+
+The heading verdict is `working`, `not working`, `can't tell` or `too early`. `Decided` holds `more like <piece>`, `change opening`, `change angle`, `redo plan`, `two more weeks`, `pause posting`, `keep posting` or `nothing`. Typed store downloads are a `Downloads` line.
+
+**Verdict rules.** Sends decide. A channel needs an agreed target and at least 6 results after the baseline or the last change; below that it is too early or can't tell. The full rules are in `riot-canon/references/verdict-format.md`.
 
 ### Review record
 
@@ -236,9 +266,11 @@ Slide kinds and their fields: `statement` (headline, sub), `number` (number, lab
 
 `/ask-riot` picks the first that applies, ordered by what the builder would lose by waiting:
 
+While posting is paused, it says so first and skips steps 1, 2, 6 and 7.
+
 1. Today's slot, not `posted` or `skipped`: post it if `ready`, then `/riot-log`; else `/riot-draft` or `/riot-idea`.
-2. A `ready` slot whose day has passed: ask whether it went out. Yes: `/riot-log`. No: post now, or move or skip the slot, which the router may save.
-3. Flat results past a `worked if` date: re-run `/riot-plan`, or `/riot-start` deep.
+2. A `ready` slot whose day has passed: ask whether it went out. Yes: `/riot-log`. No: post now, or move or skip the slot, which the router may save. A `fixed` slot suggests skipping.
+3. News: a `not working` verdict with no decision (what it suggests, then `/riot-calendar`, or `/riot-plan` or `/riot-start` deep to redo the plan), then a target ready to agree (`/riot-plan`).
 4. A `posted` slot dated three or more days ago, with no Results row: `/riot-log`.
 5. Missing groundwork, the first of:
    - An unfinished checkpoint: finish it.

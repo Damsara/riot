@@ -2,7 +2,7 @@
 
 Skills live under `skills/marketing/<name>/SKILL.md` with `agents/openai.yaml` beside each. Only `riot-canon` and `piece` carry `references/`: `riot-canon` freely, `piece` exactly one `references/<format>.md` per format. Draft skills incubate in `skills/in-progress/<name>/`: never listed in the README, never in `plugin.json`, never announced in a changeset until promoted.
 
-The contract for files other tools parse (`manifesto.md`, `plan.md`, `calendar.md`, review records, carousel pieces) is `docs/specs/riot-v2.md`. Headings, column names and allowed values are exact; change the format reference, the fixtures in `test/fixtures/v2/` and the contract tests together.
+The contract for files other tools parse (`manifesto.md`, `plan.md`, `calendar.md`, `verdicts.md`, review records, carousel pieces) is `docs/specs/riot-v2.md`. Headings, column names and allowed values are exact; change the format reference, the fixtures in `test/fixtures/v2/` and the contract tests together.
 
 ## Skill rules
 

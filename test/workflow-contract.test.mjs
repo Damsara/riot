@@ -170,7 +170,7 @@ test("plan, calendar, exports and logging keep their rules", () => {
   assert.match(calendar, /Topping up only extends/);
   assert.match(calendar, /UID `<slot-id>@<product>`, summary `<channel>: <occasion>`/);
   assert.match(calendar, /exports\/calendar\.csv/);
-  assert.match(canon("calendar-format"), /two or more posted pieces are past their move's `worked if` date/);
+  assert.match(canon("calendar-format"), /\*\*flat\*\* when the verdict is `not working`/);
 });
 
 test("teaching is one Why line from the closed list, recorded once", () => {
@@ -199,6 +199,13 @@ test("the router leaves skipped slots alone and never assumes a past ready slot 
   assert.match(step(2), /`ready` slot whose day has passed: ask whether it went out/);
   assert.match(step(4), /^A `posted` slot .*no Results row: `\/riot-log`/);
   assert.doesNotMatch(step(4), /`ready`/);
+});
+
+test("a paused calendar gets no post suggestions, and worktrees share the main checkout's files", () => {
+  const router = read("ask-riot/SKILL.md");
+  assert.match(router, /While `calendar\.md` has `paused`.*skip steps 1, 2, 6 and 7/);
+  assert.match(canon("../SKILL"), /offer no draft and no posting/);
+  assert.match(canon("../SKILL"), /the docs home is the main checkout's: `git worktree list`/);
 });
 
 test("no live text names a removed command", () => {

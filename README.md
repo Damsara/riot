@@ -40,7 +40,7 @@ Each command runs a skill that also fires on its own when you ask in plain words
 
 ## Your files
 
-Everything sits under `docs/riot`: `manifesto.md` (product, audience, direction), `plan.md`, `calendar.md`, `pieces/` (drafts and review records), `history/` (earlier versions) and `exports/`. The shapes are fixed so other tools can read them.
+Everything sits under `docs/riot`: `manifesto.md` (product, audience, direction), `plan.md`, `calendar.md`, `verdicts.md` (written by a publishing app), `pieces/` (drafts and review records), `history/` (earlier versions) and `exports/`. The shapes are fixed so other tools can read them.
 
 ## Coming from v1
 
