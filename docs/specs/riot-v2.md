@@ -234,15 +234,18 @@ Slide kinds and their fields: `statement` (headline, sub), `number` (number, lab
 
 ### Log and router
 
-`/ask-riot` picks the first that applies:
+`/ask-riot` picks the first that applies, ordered by what the builder would lose by waiting:
 
-1. An unfinished checkpoint: finish it.
-2. No chosen direction: `/riot-start`.
-3. No active plan: `/riot-plan`.
-4. A slot at `ready` or `posted`, dated three or more days ago, with no Results row: `/riot-log`.
-5. Flat results past a `worked if` date: re-run `/riot-plan`, or `/riot-start` deep.
-6. Calendar filled less than 7 days ahead: `/riot-calendar`.
-7. A slot due soon without a ready piece: `/riot-idea` or `/riot-draft`.
+1. Today's slot, not `posted` or `skipped`: post it if `ready`, then `/riot-log`; else `/riot-draft` or `/riot-idea`.
+2. A `ready` slot whose day has passed: ask whether it went out. Yes: `/riot-log`. No: post now, or move or skip the slot, which the router may save.
+3. Flat results past a `worked if` date: re-run `/riot-plan`, or `/riot-start` deep.
+4. A `posted` slot dated three or more days ago, with no Results row: `/riot-log`.
+5. Missing groundwork, the first of:
+   - An unfinished checkpoint: finish it.
+   - No chosen direction: `/riot-start`.
+   - No active plan: `/riot-plan`.
+6. A slot in the next three days, `open`, `idea` or `drafted`: `/riot-draft` or `/riot-idea`.
+7. Calendar missing or filled less than 7 days ahead: `/riot-calendar`.
 8. All clear: say so, and say when to come back.
 
 ## Teaching
