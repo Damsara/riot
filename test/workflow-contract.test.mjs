@@ -48,7 +48,7 @@ test("resumption preserves partial outputs and router recognizes pending revisio
   assert.match(checkpoints, /next-step: product \| research \| taste \| candidates \| debate \| choose \| commit/);
   assert.match(checkpoints, /skip saved work on resume and request only missing outputs/);
   assert.match(checkpoints, /Save `next-step: commit` before replacing the manifesto/);
-  assert.match(read("ask-riot/SKILL.md"), /1\. An unfinished checkpoint: finish it/);
+  assert.match(read("ask-riot/SKILL.md"), /^ {3}- An unfinished checkpoint: finish it/m);
   assert.match(read("piece/SKILL.md"), /pending revision: draft from the active direction/);
   assert.match(checkpoints, /active manifesto stays in force for pieces until the revision is committed/);
 });
@@ -185,8 +185,20 @@ test("the router takes the first that applies, in the spec's order", () => {
   const router = read("ask-riot/SKILL.md");
   const steps = [...router.matchAll(/^(\d)\. (.+)$/gm)].map((match) => match[2]);
   assert.equal(steps.length, 8);
-  const expected = [/checkpoint/, /No chosen direction: `\/riot-start`/, /`\/riot-plan`/, /`\/riot-log`/, /Flat results/, /`\/riot-calendar`/, /`\/riot-draft`, or `\/riot-idea`/, /All clear/];
+  const expected = [/dated today/, /`ready` slot whose day has passed/, /Flat results/, /`posted` slot.*`\/riot-log`/, /Missing groundwork/, /next three days.*`\/riot-draft`, or `\/riot-idea`/, /`\/riot-calendar`/, /All clear/];
   steps.forEach((step, i) => assert.match(step, expected[i]));
+  const groundwork = [...router.matchAll(/^ {3}- (.+)$/gm)].map((match) => match[1]);
+  assert.equal(groundwork.length, 3);
+  [/unfinished checkpoint/, /No chosen direction: `\/riot-start`/, /`\/riot-plan`/].forEach((pattern, i) => assert.match(groundwork[i], pattern));
+});
+
+test("the router leaves skipped slots alone and never assumes a past ready slot was posted", () => {
+  const router = read("ask-riot/SKILL.md");
+  const step = (n) => router.match(new RegExp(`^${n}\\. (.+)$`, "m"))[1];
+  assert.match(step(1), /dated today that isn't `posted` or `skipped`/);
+  assert.match(step(2), /`ready` slot whose day has passed: ask whether it went out/);
+  assert.match(step(4), /^A `posted` slot .*no Results row: `\/riot-log`/);
+  assert.doesNotMatch(step(4), /`ready`/);
 });
 
 test("no live text names a removed command", () => {
