@@ -2,19 +2,21 @@
 product: quillberry
 hours-per-week: 2
 filled-through: 2027-01-18
+paused: 2027-01-13
+paused-why: the sign-up form drops replies
 ---
 
 # Calendar
 
 ## Slots
-| id | date | channel | format | occasion | idea | piece | status |
-|---|---|---|---|---|---|---|---|
-| S-001 | 2026-12-29 | linkedin | post | New term: who is coming back \| who is not | I-001 | pieces/2026-12-26-post-new-term.md | posted |
-| S-002 | 2027-01-05 | instagram | carousel | First rehearsal of the term | I-002 | pieces/2026-12-27-carousel-empty-chair.md | ready |
-| S-003 | 2027-01-07 | linkedin | post | What the reminder saved | I-003 | pieces/2026-12-28-post-hours-saved.md | drafted |
-| S-004 | 2027-01-12 | linkedin | post | Concert season sign-up | I-004 |  | idea |
-| S-005 | 2027-01-14 | instagram | carousel | Half-term gap |  |  | open |
-| S-006 | 2027-01-15 | x | thread | Release 1.4 \| part-by-part view | I-005 |  | skipped |
+| id | date | channel | format | occasion | idea | piece | status | fixed |
+|---|---|---|---|---|---|---|---|---|
+| S-001 | 2026-12-29 | linkedin | post | New term: who is coming back \| who is not | I-001 | pieces/2026-12-26-post-new-term.md | posted |  |
+| S-002 | 2027-01-05 | instagram | carousel | First rehearsal of the term | I-002 | pieces/2026-12-27-carousel-empty-chair.md | ready | yes |
+| S-003 | 2027-01-07 | linkedin | post | What the reminder saved | I-003 | pieces/2026-12-28-post-hours-saved.md | drafted |  |
+| S-004 | 2027-01-12 | linkedin | post | Concert season sign-up | I-004 |  | idea |  |
+| S-005 | 2027-01-14 | instagram | carousel | Half-term gap |  |  | open |  |
+| S-006 | 2027-01-15 | x | thread | Release 1.4 \| part-by-part view | I-005 |  | skipped |  |
 
 ## Ideas
 | id | idea | verdict | why | format | expires | status |
@@ -34,3 +36,4 @@ filled-through: 2027-01-18
 | 2026-11-10 thread reply about chasing singers |  |  |  |  |  |  |  |  |  |  | v1 log |
 | pieces/2026-12-26-post-new-term.md | linkedin | https://example.org/posts/1 | 2027-01-01 | 310 | 12 | 3 |  |  | 1 signup | A committee chair forwarded it \| asked about parts | typed |
 | pieces/2026-12-26-post-new-term.md | linkedin | https://example.org/posts/1 | 2027-01-08 | 402 | 14 | 3 | 0 |  | 2 signups | Second signup named the post | typed |
+| pieces/2026-12-27-carousel-empty-chair.md | instagram |  |  |  |  |  |  |  |  |  | not measured |

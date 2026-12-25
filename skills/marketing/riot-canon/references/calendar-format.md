@@ -10,13 +10,15 @@
 product: <slug>
 hours-per-week: <n>
 filled-through: YYYY-MM-DD
+paused: YYYY-MM-DD
+paused-why: <one line>
 ---
 
 # Calendar
 
 ## Slots
-| id | date | channel | format | occasion | idea | piece | status |
-|---|---|---|---|---|---|---|---|
+| id | date | channel | format | occasion | idea | piece | status | fixed |
+|---|---|---|---|---|---|---|---|---|
 
 ## Ideas
 | id | idea | verdict | why | format | expires | status |
@@ -33,6 +35,8 @@ filled-through: YYYY-MM-DD
 - Slot `idea` holds an idea id. Slot `piece` holds a path relative to the docs home.
 - Slot `format`: `post`, `article`, `thread`, `video`, `launch`, `carousel`.
 - Slot `status`: `open` (date and channel, nothing to say yet), `idea`, `drafted` (written, blocked), `ready`, `posted`, `skipped`.
+- Slot `fixed`: `yes` for a post tied to its date, otherwise empty. The column is optional; a missing column reads as empty.
+- `paused` and `paused-why` are present only while posting is paused.
 - Idea `verdict`: `make`, `sharpen`, `reframe`, `drop`, or empty when not judged.
 - Idea `status`: `backlog`, `slotted`, `used` (its slot is posted), `dropped`, `expired` (past `expires`).
 - With no direction, an idea's `why` starts `no direction yet.`
@@ -46,9 +50,15 @@ Any rung may write rows; keep the other rows as they are. No file yet: create it
 
 Results is append-only. A later measurement of the same piece is a new row. `source` is `typed`, `instagram`, `tiktok` or another named place.
 
+A result the builder leaves out is a row with `piece` and `channel`, every number empty and `source` `not measured`. It is neither a zero nor a measurement, and the piece is not asked about again.
+
+## Paused
+
+Posting is stopped while something outside marketing gets fixed. While paused, suggest no posting, drafting or filling; results are still logged. When the builder says it is fixed, remove `paused` and `paused-why`, take each unposted slot dated from the `paused` day on, and each `drafted` or `ready` slot with no date. Set those with `fixed` `yes` to `skipped` and move the rest to the next empty days.
+
 ## Flat
 
-Results are **flat** when two or more posted pieces are past their move's `worked if` date and it was not reached.
+Results are **flat** when the verdict is `not working` (verdict-format.md).
 
 ## v1 log lines
 

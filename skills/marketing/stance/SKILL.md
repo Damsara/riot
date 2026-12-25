@@ -45,6 +45,6 @@ Exit: the manifesto is at `stage: chosen`, `depth: deep`, with all nine sections
 
 ## Revise
 
-A re-run on a chosen manifesto, or a direction that stopped working. Say that it takes about twenty minutes and can be cancelled. Read the calendar's Results (and section 9 for v1 pieces) against the plan's `worked if`, distinguishing measured results from the Cop's prediction. Ask what changed or stopped working only when the request leaves that unclear.
+A re-run on a chosen manifesto, or a direction that stopped working. Say that it takes about twenty minutes and can be cancelled. Read the calendar's Results (and section 9 for v1 pieces) against the plan's `worked if` or its verdict (riot-canon's verdict-format.md), distinguishing measured results from the Cop's prediction. Ask what changed or stopped working only when the request leaves that unclear.
 
 Start a revision checkpoint per checkpoints.md. Inspect current product evidence and assess sections 1 to 4 individually: refresh changed product facts, audience, category research, or taste; preserve unaffected sections. Fill what quick mode skipped. Record the reason and evidence for each refresh or reuse. Use the working revision's sections in every pack. Then run deep rungs 4 to 7. A cancelled revision leaves the active manifesto intact.

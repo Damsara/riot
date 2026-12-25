@@ -16,7 +16,8 @@ const canon = (name) => ref(`riot-canon/references/${name}.md`);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const COLUMNS = {
   Channels: ["channel", "role", "rhythm"],
-  Slots: ["id", "date", "channel", "format", "occasion", "idea", "piece", "status"],
+  Slots: ["id", "date", "channel", "format", "occasion", "idea", "piece", "status", "fixed"],
+  Targets: ["channel", "signal", "baseline", "target", "agreed", "by", "source"],
   Ideas: ["id", "idea", "verdict", "why", "format", "expires", "status"],
   Results: ["piece", "channel", "link", "measured", "views", "likes", "comments", "shares", "saves", "other", "noticed", "source"],
   Cuts: ["cut", "replaced with", "reason", "kind"],
@@ -28,13 +29,13 @@ function cells(line) {
   return line.trim().slice(1, -1).split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll("\\|", "|"));
 }
 
-function table(section, name) {
+function table(section, name, columns = COLUMNS[name]) {
   const lines = section.split("\n").filter((line) => line.startsWith("|"));
-  assert.deepEqual(cells(lines[0]), COLUMNS[name], `${name} columns`);
+  assert.deepEqual(cells(lines[0]), columns, `${name} columns`);
   return lines.slice(2).map((line) => {
     const row = cells(line);
-    assert.equal(row.length, COLUMNS[name].length, `${name} row width: ${line}`);
-    return Object.fromEntries(COLUMNS[name].map((column, i) => [column, row[i]]));
+    assert.equal(row.length, columns.length, `${name} row width: ${line}`);
+    return Object.fromEntries(columns.map((column, i) => [column, row[i]]));
   });
 }
 
@@ -65,7 +66,7 @@ test("format references state the exact columns", () => {
 });
 
 test("plan.md has the frontmatter, headings, one or two moves and complete Worked if lines", () => {
-  inFormat(canon("plan-format"), ["status: active | finished | replaced", "## Holding you back", "## Moves", "## Not doing", "## Channels"]);
+  inFormat(canon("plan-format"), ["status: active | finished | replaced", "## Holding you back", "## Moves", "## Not doing", "## Channels", "## Targets", "- Worked if: see Targets", "`after the baseline`"]);
   const plan = parseFrontmatter(read("plan.md"));
   assert.deepEqual(Object.keys(plan.fields), ["product", "direction-version", "starts", "ends", "status"]);
   assert.match(plan.fields.starts, DATE);
@@ -73,13 +74,29 @@ test("plan.md has the frontmatter, headings, one or two moves and complete Worke
   assert.ok(["active", "finished", "replaced"].includes(plan.fields.status));
   const weeks = (Date.parse(plan.fields.ends) - Date.parse(plan.fields.starts)) / 6048e5;
   assert.ok(weeks >= 4 && weeks <= 6, `plan spans ${weeks} weeks`);
-  const body = sections(plan.body, ["Holding you back", "Moves", "Not doing", "Channels"]);
+  const body = sections(plan.body, ["Holding you back", "Moves", "Not doing", "Channels", "Targets"]);
   const moves = body.Moves.split(/^### \d+\. .+$/m).slice(1);
   assert.ok(moves.length >= 1 && moves.length <= 2);
   for (const move of moves) {
-    assert.match(move, /^- Why: .+\n- Do: .+\n- Worked if: .+ by \d{4}-\d{2}-\d{2}, seen in .+$/m);
+    assert.match(move, /^- Why: .+\n- Do: .+\n- Worked if: (see Targets|.+ by \d{4}-\d{2}-\d{2}, seen in .+)$/m);
   }
+  assert.ok(moves.some((move) => /^- Worked if: see Targets$/m.test(move)), "a post move points at the targets");
+  assert.ok(moves.some((move) => /, seen in /.test(move)), "another move keeps free text");
   assert.ok(table(body.Channels, "Channels").length > 0);
+  const targets = table(body.Targets, "Targets");
+  for (const row of targets) {
+    assert.equal(row.signal, "sends");
+    assert.match(row.by, DATE);
+    if (row.source === "after the baseline") assert.deepEqual([row.baseline, row.target, row.agreed], ["", "", ""]);
+    else {
+      assert.match(row.baseline, /^\d+\.\d$/);
+      assert.match(row.target, /^\d+$/);
+      assert.match(row.agreed, DATE);
+    }
+  }
+  const last = Object.fromEntries(targets.map((row) => [row.channel, row]));
+  assert.ok(targets.length > Object.keys(last).length, "a changed target is a new row");
+  assert.equal(last.linkedin.target, "3");
 });
 
 const calendar = () => {
@@ -102,7 +119,9 @@ test("calendar.md uses the allowed values, stable ids and resolvable pieces", ()
     assert.ok(format.includes(`\`${value}\``), `calendar-format.md is missing value ${value}`);
   }
   const { fields, slots, ideas, results } = calendar();
-  assert.deepEqual(Object.keys(fields), ["product", "hours-per-week", "filled-through"]);
+  assert.deepEqual(Object.keys(fields), ["product", "hours-per-week", "filled-through", "paused", "paused-why"]);
+  assert.match(fields.paused, DATE);
+  assert.ok(fields["paused-why"]);
   assert.match(fields["filled-through"], DATE);
   for (const [rows, prefix] of [[slots, "S"], [ideas, "I"]]) {
     for (const row of rows) assert.match(row.id, new RegExp(`^${prefix}-\\d{3}$`));
@@ -112,6 +131,7 @@ test("calendar.md uses the allowed values, stable ids and resolvable pieces", ()
     assert.match(slot.date, DATE);
     assert.ok(KNOWN_FORMATS.includes(slot.format), slot.format);
     assert.ok(slotStatuses.includes(slot.status), slot.status);
+    assert.ok(["yes", ""].includes(slot.fixed), slot.fixed);
     if (slot.idea) assert.ok(ideas.some((idea) => idea.id === slot.idea), `unknown idea ${slot.idea}`);
     if (slot.piece) assert.ok(fs.existsSync(path.join(home, slot.piece)), slot.piece);
     if (["drafted", "ready", "posted"].includes(slot.status)) {
@@ -129,7 +149,12 @@ test("calendar.md uses the allowed values, stable ids and resolvable pieces", ()
     if (result.measured) assert.match(result.measured, DATE);
     assert.ok(result.source, "every result names its source");
     for (const column of ["views", "likes", "comments", "shares", "saves"]) assert.match(result[column], /^\d*$/);
+    if (result.source === "not measured") {
+      for (const column of ["measured", "views", "likes", "comments", "shares", "saves"]) assert.equal(result[column], "", column);
+    }
   }
+  assert.ok(results.some((result) => result.source === "not measured"));
+  inFormat(format, ["paused: YYYY-MM-DD", "paused-why:", "`fixed`: `yes`", "a missing column reads as empty", "`not measured`"]);
 });
 
 test("the calendar fixture covers escaped pipes, unknown numbers and a repeat measurement", () => {
@@ -139,6 +164,42 @@ test("the calendar fixture covers escaped pipes, unknown numbers and a repeat me
   assert.ok(results.some((result) => result.views === "" && result.likes === ""), "unknown stays empty");
   const measured = results.filter((result) => result.link);
   assert.ok(measured.length > new Set(measured.map((result) => result.piece)).size, "a later measurement is a new row");
+});
+
+test("files from before targets, pauses and fixed dates still follow the contract", () => {
+  const plan = parseFrontmatter(read("before-targets/plan.md"));
+  const moves = sections(plan.body, ["Holding you back", "Moves", "Not doing", "Channels"]).Moves;
+  assert.doesNotMatch(moves + plan.body, /see Targets|^## Targets/m);
+  const old = parseFrontmatter(read("before-targets/calendar.md"));
+  assert.deepEqual(Object.keys(old.fields), ["product", "hours-per-week", "filled-through"]);
+  const body = sections(old.body, ["Slots", "Ideas", "Results"]);
+  assert.ok(table(body.Slots, "Slots", COLUMNS.Slots.slice(0, -1)).length > 0);
+  assert.ok(table(body.Results, "Results").length > 0);
+  inFormat(canon("plan-format"), ["A plan without this table stays valid"]);
+});
+
+test("verdicts.md has dated entries with allowed verdicts and decisions", () => {
+  const format = canon("verdict-format");
+  const verdicts = ["working", "not working", "can't tell", "too early"];
+  const decisions = ["change opening", "change angle", "redo plan", "two more weeks", "pause posting", "keep posting", "nothing"];
+  inFormat(format, [...verdicts, ...decisions, "more like <piece>"].map((value) => `\`${value}\``));
+  inFormat(format, ["## 2027-02-03: not working", "- Decided 2027-02-03: change angle", "Riot reads it and writes nothing to it", "at least 6 counted results"]);
+  const entries = read("verdicts.md").split(/^(?=## )/m);
+  for (const entry of entries) {
+    const [heading, ...lines] = entry.trim().split("\n").filter(Boolean);
+    const [, verdict] = heading.match(/^## \d{4}-\d{2}-\d{2}: (.+)$/);
+    assert.ok(verdicts.includes(verdict), verdict);
+    for (const line of lines) {
+      assert.match(line, /^- ([a-z]+: |Left out: |Downloads |Decided |Made before the change: )/);
+      const piece = line.match(/pieces\/[^ ,]+\.md/)?.[0];
+      if (piece) assert.ok(fs.existsSync(path.join(home, piece)), piece);
+      const decided = line.match(/^- Decided (.+)$/)?.[1];
+      if (decided) {
+        const [, value] = decided.match(/^\d{4}-\d{2}-\d{2}: (.+)$/);
+        assert.ok(decisions.includes(value) || /^more like pieces\/.+\.md$/.test(value), value);
+      }
+    }
+  }
 });
 
 test("v1 manifesto and log are still readable and were copied, not moved", () => {

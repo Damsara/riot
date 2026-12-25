@@ -7,11 +7,12 @@ description: riot's shared rules. Use whenever a riot discipline runs, or when r
 
 ## The files
 
-All under `<docs home>`, default `docs/riot`; a manifesto's own `docs-home:` line overrides it. Read the manifesto before anything else, then [checkpoints.md](references/checkpoints.md). No manifesto means a new product: the first discipline with a product fact to save creates one at `stage: none` per [manifesto-format.md](references/manifesto-format.md) and tells the builder the path. Other tools parse these files, so headings, column names and allowed values are written exactly as the format references give them:
+All under `<docs home>`, default `docs/riot`; a manifesto's own `docs-home:` line overrides it. In a git worktree other than the main checkout, the docs home is the main checkout's: `git worktree list` prints the main checkout first. One product has one copy of these files. Read the manifesto before anything else, then [checkpoints.md](references/checkpoints.md). No manifesto means a new product: the first discipline with a product fact to save creates one at `stage: none` per [manifesto-format.md](references/manifesto-format.md) and tells the builder the path. Other tools parse these files, so headings, column names and allowed values are written exactly as the format references give them:
 
 - [manifesto-format.md](references/manifesto-format.md): manifesto, piece file, review record, v1 files
 - [plan-format.md](references/plan-format.md): `plan.md`
 - [calendar-format.md](references/calendar-format.md): `calendar.md`
+- [verdict-format.md](references/verdict-format.md): `verdicts.md`, and how posts are judged
 
 A rung that revises a file first copies the exact old version to `history/`. That includes the first save of any v1 file.
 
@@ -57,6 +58,8 @@ Every rung ends by naming the next command, why, and roughly how long it takes, 
 | idea | `/riot-draft` | 10 minutes |
 | draft | post it yourself, then `/riot-log` | 2 minutes |
 | log | `/riot-calendar`, or what the results call for | 5 minutes |
+
+While posting is paused (calendar-format.md), offer no draft and no posting.
 
 `/riot-start` itself takes about 5 minutes in quick mode and about 20 in deep mode.
 

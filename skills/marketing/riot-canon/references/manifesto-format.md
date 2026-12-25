@@ -60,7 +60,7 @@ Reserve a unique path, adding a numeric suffix when either that piece or its com
 ```
 ## Intent
 reader-action: <what the reader should do>
-success-signal: <what would show it, from the plan's worked if where one applies>
+success-signal: <what would show it, from the plan's worked if or targets where one applies>
 voice-cue: <one concrete cue, and any repetition kept on purpose>
 
 ## Reviewed draft
