@@ -1,0 +1,5 @@
+interface:
+  display_name: "Riot Plan"
+  short_description: "A one-page plan for the next 4 to 6 weeks"
+policy:
+  allow_implicit_invocation: false

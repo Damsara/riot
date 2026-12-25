@@ -1,5 +1,7 @@
 # vibecheck: a /riot-me run
 
+> **v1 example.** It records a riot 0.x run. `/riot-me` is now `/riot-start`, and the format commands are now `/riot-draft`.
+
 Reconstructed on 2026-09-28 from a real session's inputs and real sub-agent output; the rungs were run by hand, not by the shipped skill. Builder answers are verbatim. The Cop's verdict is Haiku's verbatim reply. One exception: rung 6's pick, "Round Four. That's the one I'd actually post," is the chair's assumption standing in for the builder's words, since the live choose step did not happen.
 
 ## 1. The chair reads the product

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Riot Calendar"
+  short_description: "Fill the next two weeks, or export them"
+policy:
+  allow_implicit_invocation: false

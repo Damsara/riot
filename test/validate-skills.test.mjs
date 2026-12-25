@@ -15,7 +15,7 @@ function writeFile(filePath, content) {
 }
 
 // A minimal tree that satisfies every validateRepository check on its own:
-// one wrapper skill (riot-post) carrying its one references/post.md.
+// one wrapper skill (riot-draft) and the piece discipline with a reference.
 function makeFixture(fixtureName) {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), `riot-validate-${fixtureName}-`));
 
@@ -36,26 +36,20 @@ function makeFixture(fixtureName) {
   writeFile(path.join(fixtureRoot, "CHANGELOG.md"), "# riot-skills\n\n## 0.1.0\n\nFixture release.\n");
   writeFile(
     path.join(fixtureRoot, ".claude-plugin", "plugin.json"),
-    JSON.stringify({ name: "riot-skills", version: "0.1.0", skills: ["./skills/marketing/riot-post"] }, null, 2)
+    JSON.stringify({ name: "riot-skills", version: "0.1.0", skills: ["./skills/marketing/piece", "./skills/marketing/riot-draft"] }, null, 2)
   );
-  writeFile(path.join(fixtureRoot, "README.md"), "# riot\n\n[riot-post](./skills/marketing/riot-post/SKILL.md)\n");
-  writeFile(
-    path.join(fixtureRoot, "skills", "marketing", "riot-post", "SKILL.md"),
-    '---\nname: riot-post\ndescription: Write one short post for the manifesto direction.\ndisable-model-invocation: true\n---\nCall the Skill tool with "piece".\n'
-  );
-  writeFile(
-    path.join(fixtureRoot, "skills", "marketing", "riot-post", "agents", "openai.yaml"),
-    'interface:\n  display_name: "Riot post"\n  short_description: "Write a short post"\npolicy:\n  allow_implicit_invocation: false\n'
-  );
-  writeFile(
-    path.join(fixtureRoot, "skills", "marketing", "riot-post", "references", "post.md"),
-    "> canon-version: 2026-09\nRules for one short post: length band, hook position, what the platform punishes.\n"
-  );
+  writeFile(path.join(fixtureRoot, "README.md"), "# riot\n\n[riot-draft](./skills/marketing/riot-draft/SKILL.md) [piece](./skills/marketing/piece/SKILL.md)\n");
+  const skill = (name, file, content) => writeFile(path.join(fixtureRoot, "skills", "marketing", name, file), content);
+  skill("riot-draft", "SKILL.md", '---\nname: riot-draft\ndescription: Write a draft.\ndisable-model-invocation: true\n---\nCall the Skill tool with "piece".\n');
+  skill("riot-draft", "agents/openai.yaml", 'interface:\n  display_name: "Riot draft"\n  short_description: "Write a draft"\npolicy:\n  allow_implicit_invocation: false\n');
+  skill("piece", "SKILL.md", '---\nname: piece\ndescription: Write a draft.\n---\nCall the Skill tool with "riot-canon".\n');
+  skill("piece", "agents/openai.yaml", 'interface:\n  display_name: "Piece"\n  short_description: "Write a draft"\n');
+  skill("piece", "references/post.md", "> canon-version: 2026-09\nRules for one short post.\n");
 
   return fixtureRoot;
 }
 
-test("a non-canon skill with references/post.md passes", () => {
+test("piece with references/post.md passes", () => {
   const fixtureRoot = makeFixture("post-passes");
   assert.deepEqual(validateRepository(fixtureRoot), []);
 });
@@ -63,8 +57,8 @@ test("a non-canon skill with references/post.md passes", () => {
 test("a wrapper with five Skill lines fails", () => {
   const fixtureRoot = makeFixture("five-lines");
   writeFile(
-    path.join(fixtureRoot, "skills", "marketing", "riot-post", "SKILL.md"),
-    '---\nname: riot-post\ndescription: Write one short post for the manifesto direction.\ndisable-model-invocation: true\n---\n' +
+    path.join(fixtureRoot, "skills", "marketing", "riot-draft", "SKILL.md"),
+    '---\nname: riot-draft\ndescription: Write a draft.\ndisable-model-invocation: true\n---\n' +
       'Call the Skill tool with "piece".\n'.repeat(5)
   );
   const errors = validateRepository(fixtureRoot);
@@ -74,7 +68,7 @@ test("a wrapper with five Skill lines fails", () => {
 test("an em dash in a reference fails", () => {
   const fixtureRoot = makeFixture("em-dash");
   writeFile(
-    path.join(fixtureRoot, "skills", "marketing", "riot-post", "references", "post.md"),
+    path.join(fixtureRoot, "skills", "marketing", "piece", "references", "post.md"),
     "> canon-version: 2026-09\nRules for one short post, hook first \u2014 then the beat.\n"
   );
   const errors = validateRepository(fixtureRoot);
@@ -95,4 +89,14 @@ test("sync-plugin-version --check exits non-zero on a marketplace.json version m
     encoding: "utf8",
   });
   assert.notEqual(result.status, 0);
+});
+
+test("references outside riot-canon and piece fail, as does an unknown format", () => {
+  const fixtureRoot = makeFixture("references");
+  const stamped = "> canon-version: 2026-09\nRules.\n";
+  writeFile(path.join(fixtureRoot, "skills", "marketing", "riot-draft", "references", "post.md"), stamped);
+  writeFile(path.join(fixtureRoot, "skills", "marketing", "piece", "references", "podcast.md"), stamped);
+  const errors = validateRepository(fixtureRoot);
+  assert.ok(errors.some((error) => /only riot-canon and piece may carry references/.test(error)), errors.join("\n"));
+  assert.ok(errors.some((error) => /podcast\.md: not a known format/.test(error)), errors.join("\n"));
 });

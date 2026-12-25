@@ -1,5 +1,5 @@
 interface:
   display_name: "Ask Riot"
-  short_description: "Reads the manifesto and names the next command"
+  short_description: "Reads your riot files and names the next command"
 policy:
   allow_implicit_invocation: false

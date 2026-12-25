@@ -1,16 +1,56 @@
 # riot
 
-Marketing skills for coding agents. Reads a product, argues four directions against each other, writes a manifesto, then writes pieces that sound like the builder and unlike the category.
+Marketing skills for coding agents, for people who build products and have never done marketing. Riot takes you from a product to a direction, a one-page plan, a two-week calendar and finished drafts. It tells you straight when an idea is weak, and explains the marketing behind a step once, in plain words.
 
-## What happens in a session
+Riot writes markdown files and calendar exports in your repo. It never posts and never calls a platform API.
 
-You bring a product. The chair reads it, two sub-agents research the audience and the category, and you react to five or six real examples until your taste is on the page. Four author sub-agents argue four directions and the Cop, a bored member of the audience who cannot be appealed, judges them; you choose one. That choice becomes `docs/riot/manifesto.md`, the file every piece is written from. Then you write pieces, one occasion at a time: each has an intended reader action, is checked against the category's banned list, unslopped, read by the Cop, and validated against evidence and the target format before being marked ready as a local draft.
+## The journey
 
-## Saved work and validation
+1. **Start.** Riot reads your repo, looks up what people use instead, asks you to correct what it drafted, and offers three directions. About five minutes. Run it again later for the full debate: four directions argued and judged.
+2. **Plan.** One page covering 4 to 6 weeks: the one thing holding you back, one or two moves, and how you will know they worked.
+3. **Calendar.** Two weeks of slots that fit the hours you will really keep. Export to `.ics` or `.csv`.
+4. **Idea.** "I want to make a video about X" gets a verdict: make it, sharpen it, reframe it or drop it.
+5. **Draft.** A post, article, thread, video script, launch post or carousel, with a review record showing what was cut and why, and which claims have evidence. A draft with an unsupported claim is marked blocked.
+6. **Log.** Paste the link, any numbers and one thing you noticed. Then back to the calendar.
 
-Riot saves partial research, candidates, objections, and pending choices in `docs/riot/checkpoint.md`, so an interrupted session resumes from the next unfinished step. Revision snapshots the active manifesto, refreshes only changed evidence, and commits the next version after your choice. A merged direction is confirmed before it replaces the old one.
+Nobody is blocked from writing: idea and draft work before you have a direction, and say so on their output.
 
-Every new piece has a companion `.review.md` containing its intended outcome, evidence, exact Cop-reviewed draft, subsequent edits, and final checks. `validation-status: ready` means the draft passed those checks; `blocked` names missing evidence or constraints. The Cop predicts attention, while actual outcomes belong in the content log. Existing manifestos and pieces remain readable; older pieces without validation records have unknown status.
+## Seven commands
+
+| Command | Use it for |
+|---|---|
+| [`/ask-riot`](./skills/marketing/ask-riot/SKILL.md) | Not sure what to do next. Reads your files and names one command. |
+| [`/riot-start`](./skills/marketing/riot-start/SKILL.md) | Choose a direction. Re-run to change it. |
+| [`/riot-plan`](./skills/marketing/riot-plan/SKILL.md) | Make or revise the one-page plan. |
+| [`/riot-calendar`](./skills/marketing/riot-calendar/SKILL.md) | Fill the next two weeks, or export them. |
+| [`/riot-idea`](./skills/marketing/riot-idea/SKILL.md) | Test an idea before you make it. |
+| [`/riot-draft`](./skills/marketing/riot-draft/SKILL.md) | Get a finished draft. |
+| [`/riot-log`](./skills/marketing/riot-log/SKILL.md) | Record how something you posted did. |
+
+Each command runs a skill that also fires on its own when you ask in plain words:
+
+| Skill | What it does |
+|---|---|
+| [`stance`](./skills/marketing/stance/SKILL.md) | Chooses and revises the direction. |
+| [`plan`](./skills/marketing/plan/SKILL.md) | Writes the plan. |
+| [`calendar`](./skills/marketing/calendar/SKILL.md) | Fills slots, exports, logs results. |
+| [`idea`](./skills/marketing/idea/SKILL.md) | Judges ideas. |
+| [`piece`](./skills/marketing/piece/SKILL.md) | Drafts, cuts, checks and records. |
+| [`riot-canon`](./skills/marketing/riot-canon/SKILL.md) | The shared rules and file formats. |
+
+## Your files
+
+Everything sits under `docs/riot`: `manifesto.md` (product, audience, direction), `plan.md`, `calendar.md`, `pieces/` (drafts and review records), `history/` (earlier versions) and `exports/`. The shapes are fixed so other tools can read them.
+
+## Coming from v1
+
+Your v1 manifesto, pieces, reviews and log are read as they are. Nothing is rewritten until riot next saves that file, and the old version goes to `history/` first. The first calendar run copies your log into Results.
+
+| v1 | v2 |
+|---|---|
+| `/riot-me` | `/riot-start` |
+| `/riot-revise` | `/riot-start` again |
+| `/riot-post`, `/riot-article`, `/riot-thread`, `/riot-video`, `/riot-launch` | `/riot-draft` |
 
 ## Install
 
@@ -29,55 +69,9 @@ Two ways in, pick one.
 npx riot-skills
 ```
 
-## Which skill do I use?
-
-### Utilities
-
-| Skill | Use it for |
-|---|---|
-| [`/ask-riot`](./skills/marketing/ask-riot/SKILL.md) | Not sure where you are with a product's marketing? Reads the manifesto and names the next command. |
-
-### Rules underneath
-
-| Skill | Use it for |
-|---|---|
-| [`riot-canon`](./skills/marketing/riot-canon/SKILL.md) | The shared rules every riot discipline reads: manifesto format, rounds, the pack, fallback, unslop, venues. |
-
-### Starting from a product
-
-| Skill | Use it for |
-|---|---|
-| [`/riot-me`](./skills/marketing/riot-me/SKILL.md) | Take a product to a marketing manifesto: read, research, taste, four directions argued, one chosen. |
-| [`stance`](./skills/marketing/stance/SKILL.md) | Auto-fires during `/riot-me` to run the ladder: research, taste, debate, choose. |
-
-### Writing a piece
-
-| Skill | Use it for |
-|---|---|
-| [`/riot-post`](./skills/marketing/riot-post/SKILL.md) | One short post (X, LinkedIn, Bluesky, Threads) written from the manifesto and read by the Cop. |
-| [`/riot-article`](./skills/marketing/riot-article/SKILL.md) | Long-form for dev.to, Medium, Hashnode, or your own blog, written from the manifesto and read by the Cop. |
-| [`/riot-thread`](./skills/marketing/riot-thread/SKILL.md) | A thread or carousel (X, LinkedIn), hook first, one beat per line, written from the manifesto and read by the Cop. |
-| [`/riot-video`](./skills/marketing/riot-video/SKILL.md) | A video script with a shot column (on screen, said aloud, duration), written from the manifesto and read by the Cop. |
-| [`/riot-launch`](./skills/marketing/riot-launch/SKILL.md) | A launch post for one named venue (Product Hunt, Show HN, a subreddit, Indie Hackers), checked against the venue's rules and read by the Cop. |
-| [`piece`](./skills/marketing/piece/SKILL.md) | Auto-fires from any format wrapper to run the loop: draft, banned-list pass, unslop, the Cop's read. |
-
-### When pieces go flat
-
-| Skill | Use it for |
-|---|---|
-| [`/riot-revise`](./skills/marketing/riot-revise/SKILL.md) | Reopen the manifesto when pieces have gone flat or the product changed: demote the current direction, argue four new candidates, choose again. |
-
-## Best default: /riot-me
-
-Not sure where to start? Run `/riot-me` against a product. One session gives you:
-
-- A manifesto with a chosen direction, argued against three others and judged by the Cop, not picked from a template.
-- The audience's own complaints and the category's own banned list, cited, so your pieces don't repeat a line that already reads stale.
-- The commands for what comes next, plus `/ask-riot` to find your place again if you lose track.
-
 ## What riot will not do
 
-No false claims about the product, no fabricated reviews, testimonials, or press quotes, no attacks on private individuals. This is a practical rule, not a taste call: every skill that writes public-facing content checks a piece against it before writing, because these are the three things that get a builder banned from the venues the research found.
+No false claims about the product, no fabricated reviews, testimonials, or press quotes, no attacks on private individuals. These get a builder banned from the venues where their audience is.
 
 ## Develop this repository
 
@@ -88,7 +82,7 @@ pnpm test
 pnpm package:check
 ```
 
-The automated tests check skill contracts, routing, references, and example artifacts. They do not execute a model or establish audience effectiveness. A [real-agent acceptance run](./examples/agent-runs/transcript.md) separately records Codex executions and targeted retests on synthetic products. See [workflow scenarios](./examples/workflow-regressions.md) for behavioral acceptance cases and their validation boundaries.
+The automated tests check skill contracts, file formats, routing, references and fixtures. They do not execute a model or establish audience effectiveness. The [vibecheck transcript](./examples/vibecheck/transcript.md), the [real-agent runs](./examples/agent-runs/transcript.md) and the [workflow scenarios](./examples/workflow-regressions.md) are v1 examples; there is no v2 run on record yet.
 
 Every behaviour-changing branch adds a changeset (`pnpm changeset`; package `riot-skills`): patch for wording or pruning, minor for a new skill or rung, major for a removed or renamed skill. `pnpm version` rolls the next release's changesets into `CHANGELOG.md`.
 

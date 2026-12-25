@@ -1,22 +1,28 @@
 ---
 name: ask-riot
-description: "Not sure where you are with a product's marketing? Reads the manifesto and names the next command."
+description: "Not sure what to do next with a product's marketing? Reads your riot files and names one command."
 disable-model-invocation: true
 ---
 
 # Ask Riot
 
-Find every `manifesto.md` under the docs home (default `docs/riot`; a manifesto's `docs-home:` line overrides). For each, read its `stage` and any adjacent `checkpoint.md`, and say where that product stands. Name exactly one command per product and offer to run it; with several products, ask which one first.
+Call the Skill tool with "riot-canon".
 
-## By stage
-- A pending checkpoint takes precedence: inspect its saved outputs using the Resume validation rules in riot-canon's checkpoints.md reference. Recommend `/riot-revise` for a revision or `/riot-me` for a kickoff, naming the earliest unfinished step rather than blindly repeating `next-step`.
-- No manifesto, or stage `none`, `researched`, or `tasted`: the kickoff is not done or is mid-way; `/riot-me` resumes from the manifesto.
-- Stage `chosen`: ask one question, "What is the occasion?"
-  - A launch on a named venue: `/riot-launch`.
-  - A feature, a rant, or a reply: `/riot-post` by default, `/riot-thread` when the builder has more than one beat, `/riot-article` when they want to make an argument at length, `/riot-video` when they will be on camera or recording the screen.
-  - "The pieces have gone flat" or "the product changed": `/riot-revise`.
+Find every `manifesto.md` under the docs home, outside `history/`. For each, read it with `checkpoint.md`, `plan.md` and `calendar.md`, and write nothing. With several products, ask which one first.
 
-## Confusable pairs
-- `/riot-revise` vs `/riot-me`: revise refreshes changed evidence and argues new directions; `/riot-me` starts or resumes a kickoff.
-- `/riot-post` vs `/riot-thread`: one idea in one post, or one idea in several beats.
-- `/riot-launch` vs `/riot-post`: launch is checked against a venue's rules; a post is not.
+Take the first that applies:
+
+1. An unfinished checkpoint: finish it with `/riot-start`, naming the earliest unfinished step rather than blindly repeating `next-step`, per riot-canon's Resume validation.
+2. No chosen direction: `/riot-start`.
+3. No plan that is `active` and before its `ends` date: `/riot-plan`.
+4. Something posted with no result after three days (a `posted` slot with no Results row, or a `ready` slot dated three or more days ago): `/riot-log`.
+5. Flat results (calendar-format.md): re-run `/riot-plan`, or `/riot-start` for deep mode if the plan was followed.
+6. No calendar, or `filled-through` less than 7 days ahead: `/riot-calendar`.
+7. A slot within three days without a `ready` piece: `/riot-draft`, or `/riot-idea` when the slot has no idea.
+8. All clear: say so, and say when to come back.
+
+Answer with one command, why, and roughly how long it takes, then offer to run it.
+
+## Outside the path
+
+A specific idea to test is `/riot-idea`; something to write now is `/riot-draft`. Both work at any point.

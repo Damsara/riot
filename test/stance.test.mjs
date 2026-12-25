@@ -9,7 +9,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const formatPath = path.join(root, "skills", "marketing", "riot-canon", "references", "manifesto-format.md");
 const demoPath = path.join(root, "test", "fixtures", "stance-demo", "manifesto.md");
 const stancePath = path.join(root, "skills", "marketing", "stance", "SKILL.md");
-const riotMePath = path.join(root, "skills", "marketing", "riot-me", "SKILL.md");
 
 // Same section-list logic as manifesto-format.test.mjs: read the nine section
 // names from manifesto-format.md rather than hardcoding them, so a drift
@@ -64,14 +63,6 @@ test("the demo manifesto's Debate minutes names a verdict", () => {
   assert.match(body, /Verdict:/);
 });
 
-test("riot-me's wrapper body is exactly one Skill line calling stance", () => {
-  const content = fs.readFileSync(riotMePath, "utf8");
-  const parsed = parseFrontmatter(content);
-  assert.ok(parsed, "riot-me is missing frontmatter");
-  const bodyLines = parsed.body.split(/\r?\n/).filter((line) => line.trim());
-  assert.deepEqual(bodyLines, ['Call the Skill tool with "stance".']);
-});
-
 test("stance/SKILL.md opens with the riot-canon call and mentions every rung's stage word", () => {
   const content = fs.readFileSync(stancePath, "utf8");
   const parsed = parseFrontmatter(content);
@@ -80,4 +71,28 @@ test("stance/SKILL.md opens with the riot-canon call and mentions every rung's s
   for (const stageWord of ["researched", "tasted", "chosen"]) {
     assert.ok(parsed.body.includes(stageWord), `stance/SKILL.md is missing stage word: ${stageWord}`);
   }
+});
+
+test("quick mode is the short first run: one sub-agent, at most five asks, three replies, no Cop or debate", () => {
+  const stance = fs.readFileSync(stancePath, "utf8");
+  const quick = stance.split("## Quick mode")[1].split("## Deep mode")[0];
+  assert.match(quick, /at most three replies/);
+  assert.match(quick, /at most five asks/);
+  assert.match(quick, /"Just go" still needs three facts/);
+  assert.match(quick, /keep the answer verbatim: what annoys you about this category/);
+  assert.match(quick, /three directions inline/);
+  assert.match(quick, /merge as `assumed`/);
+  assert.match(quick, /`stage: chosen`, `depth: quick`/);
+  assert.doesNotMatch(quick, /Cop|Debate\./);
+  const canon = fs.readFileSync(path.join(root, "skills/marketing/riot-canon/SKILL.md"), "utf8");
+  assert.match(canon, /Quick start: one research sub-agent, about 10 searches/);
+  assert.match(canon, /two research sub-agents at about 30 searches each, four authors, one Cop/);
+});
+
+test("deep mode runs only when asked, on a re-run, or on flat results, and marks depth deep", () => {
+  const stance = fs.readFileSync(stancePath, "utf8");
+  const deep = stance.split("## Deep mode")[1].split("## Revise")[0];
+  assert.match(deep, /when the builder asks, on a re-run of a chosen manifesto, or when results are flat/);
+  assert.match(deep, /starts from what is already saved/);
+  assert.match(deep, /`depth: deep`/);
 });

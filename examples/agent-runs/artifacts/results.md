@@ -1,5 +1,7 @@
 # Artifact acceptance results
 
+> **v1 example.** Recorded against riot 0.x.
+
 Executed 2026-10-16 by the assigned isolated acceptance agent using filesystem-loaded Riot skills and explicitly supplied synthetic product evidence. No production skill edits, no publishing. These are agent execution artifacts with Python used for writes, counts and hashes, not a production Riot runtime test. The Cop received only the explicit synthetic pack and brief; no repo fixture direction was consulted. There was no additional nested agent call.
 
 | Scenario | Actual result | Evidence |

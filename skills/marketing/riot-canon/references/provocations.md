@@ -1,5 +1,5 @@
-> canon-version: 2026-10
-> Ten seed moves the chair uses to recognise a provocation already sitting in the research, plus the rules for building the three unsafe briefs and the fixed decoy.
+> canon-version: 2026-12
+> Ten seed moves the chair uses to recognise a provocation already sitting in the research, plus the rules for building deep mode's three unsafe briefs and the fixed decoy.
 
 # Provocation seeds
 

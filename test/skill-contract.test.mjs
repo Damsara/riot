@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { validateRepository, parseFrontmatter, WRAPPERS, ROUTER, CANON, KNOWN_FORMATS } from "../scripts/validate-skills.mjs";
+import { validateRepository, parseFrontmatter, WRAPPERS, WRAPPER_TARGETS, ROUTER, CANON, FORMAT_SKILL } from "../scripts/validate-skills.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skillsDir = path.join(root, "skills", "marketing");
@@ -64,27 +64,26 @@ test("ask-riot, when present, names every wrapper folder in its body", () => {
   }
 });
 
-test("ask-riot's no-manifesto line names exactly one /riot- command", () => {
+test("ask-riot's no-direction line names exactly one /riot- command", () => {
   const names = existingSkillNames();
   if (!names.includes(ROUTER)) return;
   const router = fs.readFileSync(path.join(skillsDir, ROUTER, "SKILL.md"), "utf8");
-  const line = router.split(/\r?\n/).find((candidate) => candidate.includes("No manifesto"));
-  assert.ok(line, `${ROUTER} must have a line mentioning "No manifesto"`);
+  const line = router.split(/\r?\n/).find((candidate) => candidate.includes("No chosen direction"));
+  assert.ok(line, `${ROUTER} must have a line mentioning "No chosen direction"`);
   const commands = line.match(/\/riot-[a-z-]+/g) ?? [];
-  assert.deepEqual(commands, ["/riot-me"], `${ROUTER}'s "No manifesto" line must name exactly /riot-me`);
+  assert.deepEqual(commands, ["/riot-start"], `${ROUTER}'s "No chosen direction" line must name exactly /riot-start`);
 });
 
-test("non-canon skills carry at most one references/<format>.md; riot-canon may carry any", () => {
+test("each wrapper calls its one discipline", () => {
+  for (const [name, target] of Object.entries(WRAPPER_TARGETS)) {
+    assert.equal(skillBody(name).trim(), `Call the Skill tool with "${target}".`, name);
+  }
+});
+
+test("only riot-canon and piece carry references", () => {
   for (const name of existingSkillNames()) {
-    const referencesDir = path.join(skillsDir, name, "references");
-    if (!fs.existsSync(referencesDir)) continue;
-    if (name === CANON) continue;
-    const files = fs.readdirSync(referencesDir).filter((file) => file.endsWith(".md"));
-    assert.ok(files.length <= 1, `${name}: at most one reference file`);
-    if (files.length === 1) {
-      const format = files[0].replace(/\.md$/, "");
-      assert.ok(KNOWN_FORMATS.includes(format), `${name}: ${files[0]} is not a known format`);
-    }
+    if (name === CANON || name === FORMAT_SKILL) continue;
+    assert.ok(!fs.existsSync(path.join(skillsDir, name, "references")), name);
   }
 });
 

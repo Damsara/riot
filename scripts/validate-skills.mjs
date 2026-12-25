@@ -5,21 +5,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const DISCIPLINES = new Set(["riot-canon", "stance", "piece"]);
-export const WRAPPERS = new Set([
-  "riot-me",
-  "riot-revise",
-  "riot-article",
-  "riot-post",
-  "riot-thread",
-  "riot-video",
-  "riot-launch",
-]);
+export const DISCIPLINES = new Set(["riot-canon", "stance", "plan", "calendar", "idea", "piece"]);
+// Each wrapper and the one discipline it calls.
+export const WRAPPER_TARGETS = {
+  "riot-start": "stance",
+  "riot-plan": "plan",
+  "riot-calendar": "calendar",
+  "riot-idea": "idea",
+  "riot-draft": "piece",
+  "riot-log": "calendar",
+};
+export const WRAPPERS = new Set(Object.keys(WRAPPER_TARGETS));
 export const ROUTER = "ask-riot";
 export const CANON = "riot-canon";
 export const USER_INVOKED = new Set([...WRAPPERS, ROUTER]);
 export const PROMOTED = [...DISCIPLINES, ...WRAPPERS, ROUTER];
-export const KNOWN_FORMATS = ["article", "post", "thread", "video", "launch"];
+export const FORMAT_SKILL = "piece";
+export const KNOWN_FORMATS = ["post", "article", "thread", "video", "launch", "carousel"];
 
 const SKILLS_DIR = path.join("skills", "marketing");
 const EM_DASH = "\u2014";
@@ -97,7 +99,7 @@ export function validateSkillDocument({ relativePath, content }) {
     errors.push(`${relativePath}: disciplines must open by calling the Skill tool with "${CANON}"`);
   }
   if (/\.\.\//.test(content)) errors.push(`${relativePath}: contains a ../ path; reach other skills through the Skill tool`);
-  for (const bare of content.matchAll(/(?<=^|\s)\/(stance|piece|riot-canon)\b(?![.-])/gm)) {
+  for (const bare of content.matchAll(/(?<=^|\s)\/(stance|plan|calendar|idea|piece|riot-canon)\b(?![.-])/gm)) {
     errors.push(`${relativePath}: bare slash reference "${bare[0]}" to a discipline; use the Skill tool phrasing`);
   }
   if (content.includes(EM_DASH)) errors.push(`${relativePath}: contains an em-dash`);
@@ -124,9 +126,8 @@ function isExternalLink(link) {
   return /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith("#");
 }
 
-// Every skill may carry references/ (not just canon). Every reference file
-// opens with a canon-version stamp; this returns the reference files found
-// so the caller can also apply the per-skill cardinality rule.
+// Every reference file opens with a canon-version stamp; this returns the
+// reference files found so the caller can apply the per-skill rules.
 function validateReferenceStamps(rootDirectory, skillsDirectory, name, errors) {
   const referencesDirectory = path.join(skillsDirectory, name, "references");
   if (!fs.existsSync(referencesDirectory)) return [];
@@ -176,19 +177,18 @@ export function validateRepository(rootDirectory) {
     validateOpenaiYaml(rootDirectory, name, kind, errors);
     validateLinks(rootDirectory, absolutePath, errors);
 
-    // Any skill may carry references/. riot-canon may carry any number of
-    // them; every other skill carries at most one, named for a known format.
+    // Only riot-canon (any files) and piece (one per format) carry references/.
     const referenceFiles = validateReferenceStamps(rootDirectory, skillsDirectory, name, errors);
     for (const absoluteReferencePath of referenceFiles) validateLinks(rootDirectory, absoluteReferencePath, errors);
-    if (name !== CANON) {
-      if (referenceFiles.length > 1) {
-        errors.push(`${SKILLS_DIR}/${name}/references: only ${CANON} may carry more than one reference file`);
-      } else if (referenceFiles.length === 1) {
-        const basename = path.basename(referenceFiles[0], ".md");
+    if (name === FORMAT_SKILL) {
+      for (const file of referenceFiles) {
+        const basename = path.basename(file, ".md");
         if (!KNOWN_FORMATS.includes(basename)) {
           errors.push(`${SKILLS_DIR}/${name}/references/${basename}.md: not a known format (${KNOWN_FORMATS.join(", ")})`);
         }
       }
+    } else if (name !== CANON && referenceFiles.length) {
+      errors.push(`${SKILLS_DIR}/${name}/references: only ${CANON} and ${FORMAT_SKILL} may carry references`);
     }
   }
 

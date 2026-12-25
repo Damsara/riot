@@ -1,0 +1,5 @@
+interface:
+  display_name: "Riot Start"
+  short_description: "Choose a marketing direction, quick or deep"
+policy:
+  allow_implicit_invocation: false

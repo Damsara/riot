@@ -1,5 +1,7 @@
 # Real-agent workflow acceptance runs
 
+> **v1 example.** These runs exercised riot 0.x, including commands and file locations that v2 removed or renamed.
+
 Executed on 2026-10-16 by three isolated Codex sub-agents against disposable synthetic product directories. These are execution records, not claims of installation compatibility with other hosts or evidence of marketing effectiveness. No content was published.
 
 The agents performed filesystem actions and produced drafts, review records, checkpoints and logs. Author/Cop roles inside a scenario used the documented sequential fallback where noted; the artifact agent also tested the isolated Cop input boundary. User decisions needed for state transitions were explicit synthetic test inputs, not real product approvals.

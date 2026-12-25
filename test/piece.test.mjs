@@ -3,63 +3,70 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { parseFrontmatter } from "../scripts/validate-skills.mjs";
+import { KNOWN_FORMATS, parseFrontmatter } from "../scripts/validate-skills.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const skillsDir = path.join(root, "skills", "marketing");
-const demoDir = path.join(root, "test", "fixtures", "piece-demo");
+const piece = path.join(root, "skills", "marketing", "piece");
+const fixtures = path.join(root, "test", "fixtures");
+const body = () => parseFrontmatter(fs.readFileSync(path.join(piece, "SKILL.md"), "utf8")).body;
+const reference = (format) => fs.readFileSync(path.join(piece, "references", `${format}.md`), "utf8");
 
-function skillBody(name) {
-  const content = fs.readFileSync(path.join(skillsDir, name, "SKILL.md"), "utf8");
-  return parseFrontmatter(content)?.body ?? "";
-}
-
-function logLines(content) {
-  const section = content.split(/^## 9\. Log$/m)[1] ?? "";
+function logLines(file) {
+  const section = fs.readFileSync(path.join(fixtures, file), "utf8").split(/^## 9\. Log$/m)[1] ?? "";
   return section.split(/\r?\n/).filter((line) => line.trim().startsWith("-"));
 }
 
-test("riot-post's body is exactly one Skill tool call to piece", () => {
-  const lines = skillBody("riot-post")
-    .split(/\r?\n/)
-    .filter((line) => line.trim());
-  assert.equal(lines.length, 1);
-  assert.equal(lines[0].trim(), 'Call the Skill tool with "piece".');
-});
-
-test("riot-post carries exactly one reference file, references/post.md", () => {
-  const referencesDir = path.join(skillsDir, "riot-post", "references");
-  const files = fs.readdirSync(referencesDir);
-  assert.deepEqual(files, ["post.md"]);
-});
-
-test("piece/SKILL.md opens with the riot-canon call and names its steps", () => {
-  const body = skillBody("piece");
-  const firstInstruction = body
+test("piece opens with the riot-canon call and names its steps", () => {
+  const firstInstruction = body()
     .split(/\r?\n/)
     .map((line) => line.trim())
     .find((line) => line && !line.startsWith("#"));
-  assert.equal(firstInstruction, 'Call the Skill tool with "riot-canon".', "piece must open with the riot-canon call");
-  const lower = body.toLowerCase();
-  for (const word of ["banned", "unslop", "cop", "log"]) {
-    assert.ok(lower.includes(word), `piece/SKILL.md is missing the word "${word}"`);
-  }
+  assert.equal(firstInstruction, 'Call the Skill tool with "riot-canon".');
+  for (const word of ["banned", "unslop", "cop", "calendar"]) assert.ok(body().toLowerCase().includes(word), word);
 });
 
-test("the demo piece file carries the four header fields", () => {
-  const content = fs.readFileSync(path.join(demoDir, "2026-09-28-post-feature-launch.md"), "utf8");
-  const parsed = parseFrontmatter(content);
-  assert.ok(parsed, "demo piece is missing frontmatter");
-  for (const key of ["format", "occasion", "direction-version", "cop-verdict"]) {
-    assert.ok(parsed.fields[key], `demo piece is missing frontmatter key: ${key}`);
-  }
+test("piece carries exactly one reference per format and routes each one", () => {
+  const files = fs.readdirSync(path.join(piece, "references")).sort();
+  assert.deepEqual(files, KNOWN_FORMATS.map((format) => `${format}.md`).sort());
+  const routes = [...body().matchAll(/^\| (\w+) \| \[references\/(\w+)\.md\]\(references\/\w+\.md\) \|$/gm)];
+  assert.deepEqual(routes.map((route) => route[1]).sort(), [...KNOWN_FORMATS].sort());
+  for (const [, format, file] of routes) assert.equal(file, format);
+  for (const format of KNOWN_FORMATS) assert.ok(reference(format).includes("## Format question"), format);
 });
 
-test("manifesto-after.md's Log has exactly one more line than the fixture manifesto's, and it logs a post at v1", () => {
-  const before = logLines(fs.readFileSync(path.join(root, "test", "fixtures", "manifesto.md"), "utf8"));
-  const after = logLines(fs.readFileSync(path.join(demoDir, "manifesto-after.md"), "utf8"));
-  assert.equal(after.length, before.length + 1, "manifesto-after.md must log exactly one more piece");
-  const newLine = after[after.length - 1];
-  assert.match(newLine, /\bpost\b/);
-  assert.match(newLine, /\bv1\b/);
+test("format rules that survived the move from v1", () => {
+  assert.match(reference("article"), /three title options/);
+  assert.match(reference("article").toLowerCase(), /listicle/);
+});
+
+// v1 pieces and logs stay readable.
+for (const [format, slug] of [
+  ["post", "feature-launch"],
+  ["article", "why-we-built-it"],
+  ["thread", "feature-launch"],
+  ["video", "feature-launch"],
+  ["launch", "show-hn"],
+]) {
+  const directory = `${format === "post" ? "piece" : format}-demo`;
+
+  test(`the v1 ${format} demo piece carries the four original header fields`, () => {
+    const parsed = parseFrontmatter(fs.readFileSync(path.join(fixtures, directory, `2026-09-28-${format}-${slug}.md`), "utf8"));
+    assert.ok(parsed);
+    for (const key of ["format", "occasion", "direction-version", "cop-verdict"]) assert.ok(parsed.fields[key], key);
+  });
+
+  test(`the v1 ${format} demo log gains exactly one line at v1`, () => {
+    const before = logLines("manifesto.md");
+    const after = logLines(`${directory}/manifesto-after.md`);
+    assert.equal(after.length, before.length + 1);
+    assert.match(after.at(-1), new RegExp(`\\b${format}\\b`));
+    assert.match(after.at(-1), /\bv1\b/);
+  });
+}
+
+test("the v1 video and launch demos keep their shot table and venue record", () => {
+  const video = fs.readFileSync(path.join(fixtures, "video-demo", "2026-09-28-video-feature-launch.md"), "utf8");
+  for (const column of ["On screen", "Said aloud", "Seconds"]) assert.ok(video.includes(column));
+  const launch = fs.readFileSync(path.join(fixtures, "launch-demo", "transcript.md"), "utf8");
+  for (const pattern of [/Venue: Show HN/, /Rule: /, /Line checked: /, /Result: rewritten to/]) assert.match(launch, pattern);
 });

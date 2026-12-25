@@ -1,0 +1,5 @@
+interface:
+  display_name: "Riot Draft"
+  short_description: "Write a finished draft and its review record"
+policy:
+  allow_implicit_invocation: false

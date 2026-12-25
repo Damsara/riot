@@ -1,5 +1,7 @@
 # Piece live behavioral acceptance
 
+> **v1 example.** Recorded against riot 0.x.
+
 Executed 2026-10-16 by the piece acceptance agent in `/tmp/riot-live-piece`. These are actual agent-authored workflow executions with saved intermediate drafts, sequential Cop reads, executed Python demo behavior, live primary-source checks, and file/log assertions. They are not a separate model benchmark or production product test. All products, history and stimuli are synthetic test inputs. Nothing was published; this agent changed no production skill.
 
 Skill calls were resolved by reading the named repository skill files as installed skills. Loaded CLAUDE.md, piece, riot-canon, checkpoint/format/unslop/Cop/final-check/leading-words references, post reference, and the riot-post wrapper for the conflict. Other format references were inspected but not used to produce output. No sub-agent was spawned: every Cop verdict used the prescribed sequential fallback in this same context, with the exact pack saved. This is not an independent or isolated Cop.

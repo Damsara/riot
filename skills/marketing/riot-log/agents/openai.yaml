@@ -1,0 +1,5 @@
+interface:
+  display_name: "Riot Log"
+  short_description: "Record how a posted piece did"
+policy:
+  allow_implicit_invocation: false
