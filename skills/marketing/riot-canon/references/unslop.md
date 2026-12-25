@@ -1,4 +1,4 @@
-> canon-version: 2026-10
+> canon-version: 2026-12
 > The bundled unslop pass. Run this on every draft before it ships; riot carries its own copy so the step never depends on an installed skill.
 
 # unslop

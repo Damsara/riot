@@ -1,0 +1,5 @@
+interface:
+  display_name: "Riot Idea"
+  short_description: "Get a straight verdict on a content idea"
+policy:
+  allow_implicit_invocation: false

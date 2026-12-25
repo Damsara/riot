@@ -1,5 +1,5 @@
-> canon-version: 2026-10
-> Launch venue rules for riot-launch, merged from napkin's venues.md and docs/research/format-rules.md. Refreshed by hand; the stamp says when.
+> canon-version: 2026-12
+> Launch venue rules for the launch format, merged from napkin's venues.md and docs/research/format-rules.md. Refreshed by hand; the stamp says when.
 
 Reference tables are research snapshots, not live verification. Before marking a piece ready, apply riot-canon's final-check.md to distinguish official requirements, editorial preferences, and unverified heuristics. The canon stamp dates this document revision, not a recheck of every external claim.
 # Venues

@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { parseFrontmatter } from "../scripts/validate-skills.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const riotRevisePath = path.join(root, "skills", "marketing", "riot-revise", "SKILL.md");
 const stancePath = path.join(root, "skills", "marketing", "stance", "SKILL.md");
 const beforePath = path.join(root, "test", "fixtures", "revise-demo", "manifesto-before.md");
 const afterPath = path.join(root, "test", "fixtures", "revise-demo", "manifesto-after.md");
@@ -24,14 +23,6 @@ function sectionBody(content, heading) {
   const match = content.match(new RegExp(`^##\\s+\\d+\\.\\s+${escaped}$([\\s\\S]*?)(?=^##\\s+\\d+\\.|$(?![\\s\\S]))`, "m"));
   return match ? match[1] : "";
 }
-
-test("riot-revise's wrapper body is exactly one Skill line calling stance", () => {
-  const content = fs.readFileSync(riotRevisePath, "utf8");
-  const parsed = parseFrontmatter(content);
-  assert.ok(parsed, "riot-revise is missing frontmatter");
-  const bodyLines = parsed.body.split(/\r?\n/).filter((line) => line.trim());
-  assert.deepEqual(bodyLines, ['Call the Skill tool with "stance".']);
-});
 
 test("stance/SKILL.md has a Revise heading", () => {
   const content = fs.readFileSync(stancePath, "utf8");
