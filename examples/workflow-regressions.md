@@ -1,5 +1,7 @@
 # Workflow acceptance scenarios
 
+> **v1 scenarios.** Written for riot 0.x: `/riot-me` is now `/riot-start`, `/riot-revise` is a `/riot-start` re-run, and the format commands are now `/riot-draft`.
+
 These define the acceptance scenarios for the 2026-10 workflow. A subsequent [real-agent run](agent-runs/transcript.md) records executed inputs, artifacts, initial failures and targeted retests. The automated workflow-contract tests check routing, input requirements and persistence contracts. Run the scenarios below through each supported host before claiming behavioral compatibility; retain prompts, actual tool inputs, files, verdicts and unmet criteria. Use temporary product folders, synthetic evidence explicitly labelled as such, and no publication tools.
 
 ## Direct invocation

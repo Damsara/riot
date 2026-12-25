@@ -1,5 +1,7 @@
 # Live state workflow acceptance, 2026-10-16
 
+> **v1 example.** Recorded against riot 0.x.
+
 This agent loaded CLAUDE.md, stance, riot-revise, riot-canon, ask-riot, and the checkpoint, manifesto-format, Cop, provocation and leading-words references. Skill calls were implemented by reading the named local files. The agent then performed the workflow on actual files in `/tmp/riot-live-state`, with every artifact copied into [artifacts](artifacts). No production skill was edited by this agent and nothing was published.
 
 These are agent-driven executions, not a runtime implementation of Riot. Python scripts record the exact text authored by the agent and perform actual checkpoint, snapshot, replacement, archive and assertion operations. They are not independent agent evaluations. Author and Cop roles used sequential execution in this one context, with no isolated sub-agents. Synthetic user choices and revised product/research inputs are clearly labelled TEST INPUT and were saved before dependent actions. Existing fixture research and Cop outputs were reused where the case required saved work. None is newly verified audience evidence.
