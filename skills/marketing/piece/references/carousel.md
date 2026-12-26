@@ -36,11 +36,17 @@ Each slide is `### <number>. <kind>`, then its fields, one per line, with an unu
 
 ## Draft rules
 
-1. Slide 1 is the hook and stands alone in a grid.
-2. One idea per slide.
-3. 4 to 8 slides.
-4. Write the words and pick each kind; drawing the slides is another tool's job. A carousel is ready as copy, with rendering recorded as a remaining check.
-5. Apply riot-canon's final-check.md evidence rules to the caption and every slide; keep internal evidence in the review record.
+1. Slide 1 is the hook and stands alone in a grid: one line of at most ten words, about the reader.
+2. Slide 2 pays for the swipe. It turns or answers slide 1; setting the scene belongs nowhere.
+3. One idea per slide, read in two seconds: a headline under ten words, a `sub` under twelve, or a chat of two to four short messages.
+4. Each slide leaves something open that the next one closes. Cover a slide with your thumb; if the rest still works, it goes.
+5. Pick the kind the idea already is: something people typed is `chat`, one figure is `number`, something handed to the reader is `card`, things that belong together are `list`, and `statement` is for a line strong enough to stand alone. Change kind at least twice.
+6. The slide before `end` is the turn, the one people screenshot.
+7. `end` lands the idea in one line and asks for one thing.
+8. 4 to 8 slides. Take the fewest that hold the idea.
+9. The caption adds what the slides leave out, in one to three short sentences. Its first line works alone.
+10. Write the words and pick each kind; drawing the slides is another tool's job. A carousel is ready as copy, with rendering recorded as a remaining check.
+11. Apply riot-canon's final-check.md evidence rules to the caption and every slide; keep internal evidence in the review record.
 
 ## Instagram
 

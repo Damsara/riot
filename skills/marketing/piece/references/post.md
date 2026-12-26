@@ -51,4 +51,6 @@ Ask which platform: X, LinkedIn, Bluesky, or Threads.
 
 1. The hook is the first line; nothing before it earns the platform's fold.
 2. One idea per post. A second idea is a second post.
-3. End on the opinion by default; use a specific CTA when the intended reader action needs one.
+3. The middle is something that happened: who, when, and what they said or did.
+4. Under 80 words unless it tells a story. Write in paragraphs; a line gets to stand alone once.
+5. End on the opinion by default; use a specific CTA when the intended reader action needs one. Then stop.
